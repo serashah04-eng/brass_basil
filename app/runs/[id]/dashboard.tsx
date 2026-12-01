@@ -97,7 +97,7 @@ export default function Dashboard({ id }: { id: string }) {
           <div className="muted small">Host {run.host_email} · reminders every {run.reminder_gap_minutes} min (max 2) · RSVP window {run.rsvp_window_minutes} min
             {run.sandbox && <> · no real emails{run.clock_offset_minutes > 0 && `, clock moved +${Math.round(run.clock_offset_minutes)} min`}</>}</div>
         </div>
-        <div className="inline" style={{ flex: '0 0 auto' }}>
+        <div className="pills">
           <span className="pill">[{run.event_id}]</span>
           <span className="pill">Closes {ist(run.close_at)}</span>
           <span className={`chip ${run.status}`}>{run.status === 'ACTIVE' ? 'RSVPs open' : run.status === 'CLOSED' ? 'Closed · report sent' : run.status}</span>

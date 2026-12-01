@@ -140,3 +140,7 @@ details summary { cursor: pointer; }
 .inline > .btn { flex: 0 0 auto; }
 .pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 18px; }
 .pill { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 12.5px; color: var(--muted); }
+
+.pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; min-width: 0; }
+h1, h2, .stat b, .tile b, svg text, .steps li::before { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
+.pagehead > div { min-width: 0; }
