@@ -13,7 +13,7 @@
     "exceljs": "4.4.0",
     "imapflow": "1.0.191",
     "mailparser": "3.7.4",
-    "next": "15.5.4",
+    "next": "^15.5.29",
     "nodemailer": "7.0.6",
     "postgres": "3.4.7",
     "react": "19.1.1",
