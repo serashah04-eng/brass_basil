@@ -90,31 +90,48 @@ export default function Dashboard({ id }: { id: string }) {
 
   return (
     <>
-      <p className="small" style={{ marginTop: 24 }}><a href="/">← All events</a></p>
-      <div className="row">
-        <h1 style={{ margin: '0 0 4px' }}>[{run.event_id}] {run.event_name}</h1>
-        <span className={`chip ${run.status}`}>{run.status === 'ACTIVE' ? 'RSVPs open' : run.status === 'CLOSED' ? 'Closed, report sent' : run.status}</span>
+      <div className="eyebrow">Event dashboard{run.sandbox ? ' · practice run' : ''}</div>
+      <div className="pagehead">
+        <div>
+          <h1>{run.event_name}</h1>
+          <div className="muted small">Host {run.host_email} · reminders every {run.reminder_gap_minutes} min (max 2) · RSVP window {run.rsvp_window_minutes} min
+            {run.sandbox && <> · no real emails{run.clock_offset_minutes > 0 && `, clock moved +${Math.round(run.clock_offset_minutes)} min`}</>}</div>
+        </div>
+        <div className="inline" style={{ flex: '0 0 auto' }}>
+          <span className="pill">[{run.event_id}]</span>
+          <span className="pill">Closes {ist(run.close_at)}</span>
+          <span className={`chip ${run.status}`}>{run.status === 'ACTIVE' ? 'RSVPs open' : run.status === 'CLOSED' ? 'Closed · report sent' : run.status}</span>
+        </div>
       </div>
-      <p className="muted small" style={{ margin: '0 0 16px' }}>
-        Host {run.host_email} · reminders every {run.reminder_gap_minutes} min (max 2) · window {run.rsvp_window_minutes} min · closes {ist(run.close_at)}
-        {run.sandbox && <> · <b>practice run</b>: no real emails{run.clock_offset_minutes > 0 && `, clock moved +${Math.round(run.clock_offset_minutes)} min`}</>}
-      </p>
       {run.halt_reason && <div className="err">Halted: {run.halt_reason}. Nothing was sent.</div>}
       {Array.isArray(run.warnings) && run.warnings.length > 0 && (
-        <div className="warnbox"><ul className="clean">{run.warnings.map((w, i) => <li key={i}>{w.message}</li>)}</ul></div>
+        <div className="warnbox">{run.warnings.map((w) => w.message).join(' ')}</div>
       )}
 
       <div className="stats">
-        <div className="stat"><b>{run.status === 'ACTIVE' ? `${minsLeft} min` : 'Closed'}</b><span>{run.status === 'ACTIVE' ? 'until RSVPs close' : `at ${ist(run.close_at)}`}</span></div>
-        <div className="stat"><b>{seats} / {run.venue_capacity}</b><span>{run.status === 'CLOSED' ? 'seats filled' : 'seats requested so far'}</span>
-          <div className="bar"><i style={{ width: `${Math.min(100, (seats / run.venue_capacity) * 100)}%`, background: seats > run.venue_capacity ? 'var(--warn)' : undefined }} /></div></div>
+        <div className="stat"><div className="k">Seats</div><b>{seats} / {run.venue_capacity}</b><span>{run.status === 'CLOSED' ? 'filled, plus-ones included' : 'requested so far'}</span>
+          <div className="bar"><i style={{ width: `${Math.min(100, (seats / run.venue_capacity) * 100)}%`, background: seats > run.venue_capacity ? 'var(--gold)' : undefined }} /></div></div>
+        <div className="stat"><div className="k">{run.status === 'ACTIVE' ? 'Time left' : 'RSVPs'}</div><b>{run.status === 'ACTIVE' ? `${minsLeft} min` : 'Closed'}</b><span>{run.status === 'ACTIVE' ? 'until RSVPs close' : `at ${ist(run.close_at)}`}</span></div>
         {run.status === 'CLOSED' ? <>
-          <div className="stat"><b>{v.guests.filter((g) => g.final_status === 'ATTENDING').length}</b><span>guests seated</span></div>
-          <div className="stat"><b>{v.guests.filter((g) => g.final_status === 'WAITLISTED').length}</b><span>waitlisted</span></div>
+          <div className="stat"><div className="k">Attending</div><b>{v.guests.filter((g) => g.final_status === 'ATTENDING').length}</b><span>guests seated</span></div>
+          <div className="stat"><div className="k">Waitlisted</div><b>{v.guests.filter((g) => g.final_status === 'WAITLISTED').length}</b><span>told clearly by email</span></div>
         </> : <>
-          <div className="stat"><b>{counts.coming}</b><span>guests coming</span></div>
-          <div className="stat"><b>{counts.waiting}</b><span>still to answer</span></div>
+          <div className="stat"><div className="k">Coming</div><b>{counts.coming}</b><span>guests said yes</span></div>
+          <div className="stat"><div className="k">Waiting</div><b>{counts.waiting}</b><span>still to answer</span></div>
         </>}
+      </div>
+
+      <div className="grid2">
+        <section className="card chartcard">
+          <h2>Replies in</h2>
+          <p className="small muted" style={{ marginTop: -6 }}>Share of guests who have answered</p>
+          <div className="chartrow"><Gauge value={v.guests.length ? (v.guests.length - counts.waiting) / v.guests.length : 0} label={`${v.guests.length - counts.waiting} of ${v.guests.length}`} /></div>
+        </section>
+        <section className="card chartcard">
+          <h2>Guest status</h2>
+          <p className="small muted" style={{ marginTop: -6 }}>{run.status === 'CLOSED' ? 'Final outcome' : 'So far'}</p>
+          <div className="chartrow"><Donut parts={statusParts(v)} total={v.guests.length} /></div>
+        </section>
       </div>
 
       {v.report && (
@@ -160,7 +177,7 @@ export default function Dashboard({ id }: { id: string }) {
       )}
 
       <section className="card">
-        <h2>Guests</h2>
+        <h2 id="guests">Guests</h2>
         <div className="tablewrap">
           <table>
             <thead><tr><th>ID</th><th>Guest</th><th>Status</th><th>Party</th><th>Dietary</th><th>Chasing</th></tr></thead>
@@ -224,6 +241,58 @@ export default function Dashboard({ id }: { id: string }) {
           </table>
         </div>
       </details>
+    </>
+  );
+}
+
+const PALETTE = { attending: '#2e4a40', waitlisted: '#c9a46a', declined: '#c98b84', waiting: '#9fb8c0' };
+
+function statusParts(v: View) {
+  const closed = v.run.status === 'CLOSED';
+  const n = (f: (g: Guest) => boolean) => v.guests.filter(f).length;
+  if (closed) return [
+    { label: 'Attending', value: n((g) => g.final_status === 'ATTENDING'), color: PALETTE.attending },
+    { label: 'Waitlisted', value: n((g) => g.final_status === 'WAITLISTED'), color: PALETTE.waitlisted },
+    { label: 'Declined', value: n((g) => g.final_status === 'DECLINED'), color: PALETTE.declined },
+    { label: 'No reply', value: n((g) => g.final_status === 'NO_REPLY'), color: PALETTE.waiting },
+  ];
+  return [
+    { label: 'Coming', value: n((g) => g.state === 'ATTENDING_INTENT'), color: PALETTE.attending },
+    { label: 'Declined / opted out', value: n((g) => ['DECLINED_INTENT', 'OPTED_OUT', 'UNRESOLVED'].includes(g.state)), color: PALETTE.declined },
+    { label: 'Asked to clarify', value: n((g) => g.state === 'CLARIFICATION_SENT'), color: PALETTE.waitlisted },
+    { label: 'Waiting', value: n((g) => g.state === 'AWAITING_REPLY'), color: PALETTE.waiting },
+  ];
+}
+
+function Gauge({ value, label }: { value: number; label: string }) {
+  const r = 70, c = Math.PI * r, v = Math.max(0, Math.min(1, value));
+  return (
+    <svg width="200" height="120" viewBox="0 0 200 120" role="img" aria-label={`${Math.round(v * 100)}% of guests replied`}>
+      <path d="M 30 100 A 70 70 0 0 1 170 100" fill="none" stroke="#e4ddd1" strokeWidth="16" strokeLinecap="round" />
+      <path d="M 30 100 A 70 70 0 0 1 170 100" fill="none" stroke="#2e4a40" strokeWidth="16" strokeLinecap="round" strokeDasharray={`${c * v} ${c}`} />
+      <text x="100" y="92" textAnchor="middle" style={{ font: '600 34px var(--serif)', fill: '#1f2a26' }}>{Math.round(v * 100)}%</text>
+      <text x="100" y="114" textAnchor="middle" style={{ font: '12px var(--sans)', fill: '#6b716c' }}>{label}</text>
+    </svg>
+  );
+}
+
+function Donut({ parts, total }: { parts: { label: string; value: number; color: string }[]; total: number }) {
+  const r = 52, c = 2 * Math.PI * r;
+  let acc = 0;
+  return (
+    <>
+      <svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Guest status breakdown">
+        <circle cx="70" cy="70" r={r} fill="none" stroke="#e4ddd1" strokeWidth="18" />
+        {total > 0 && parts.filter((p) => p.value > 0).map((p) => {
+          const len = (p.value / total) * c;
+          const el = <circle key={p.label} cx="70" cy="70" r={r} fill="none" stroke={p.color} strokeWidth="18" strokeDasharray={`${len} ${c - len}`} strokeDashoffset={-acc} transform="rotate(-90 70 70)" />;
+          acc += len;
+          return el;
+        })}
+        <text x="70" y="72" textAnchor="middle" style={{ font: '600 26px var(--serif)', fill: '#1f2a26' }}>{total}</text>
+        <text x="70" y="90" textAnchor="middle" style={{ font: '11px var(--sans)', fill: '#6b716c' }}>guests</text>
+      </svg>
+      <ul className="legend">{parts.map((p) => <li key={p.label}><i style={{ background: p.color }} />{p.label}: <b>{p.value}</b></li>)}</ul>
     </>
   );
 }
