@@ -56,8 +56,11 @@ export default function Upload() {
           onChange={(e) => { setFile(e.target.files?.[0] ?? null); setRes(null); }} />
       </div>
       <label className="check"><input type="checkbox" checked={dry} onChange={(e) => setDry(e.target.checked)} /> Check the file only (send nothing)</label>
-      <label className="check"><input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
-        <span>Demo run: emails are shown on the dashboard instead of being delivered, and you can type guest replies and fast-forward the clock.</span></label>
+      <details style={{ margin: '4px 0 12px' }}>
+        <summary className="small muted">Advanced</summary>
+        <label className="check"><input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
+          <span>Practice run: no real emails are sent. You can type guest replies yourself and skip ahead in time.</span></label>
+      </details>
       <button className="btn" disabled={!file || busy} onClick={submit}>{busy ? 'Checking the file…' : dry ? 'Check file' : 'Start RSVPs'}</button>
 
       {res && !res.ok && (

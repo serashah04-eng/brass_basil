@@ -16,14 +16,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav>
               <a href="/#upload">Upload</a>
               <a href="/#how">How it works</a>
-              <a href="/#api">For scripts</a>
-              <a href="/api/health">Status</a>
             </nav>
           </div>
         </header>
         <main className="wrap">{children}</main>
         <footer className="wrap foot">
-          Basil &amp; Brass Events, Pune. Talks to guests and the host only, never the caterer. Build {(process.env.NEXT_PUBLIC_COMMIT || 'local').slice(0, 7)}
+          Basil &amp; Brass Events, Pune. Talks to guests and the host only, never the caterer. <a href="/developers">Developers</a> · <a href="/api/health">Status</a> · Build {(process.env.NEXT_PUBLIC_COMMIT || 'local').slice(0, 7)}
         </footer>
       </body>
     </html>

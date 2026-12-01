@@ -97,7 +97,7 @@ export default function Dashboard({ id }: { id: string }) {
       </div>
       <p className="muted small" style={{ margin: '0 0 16px' }}>
         Host {run.host_email} · reminders every {run.reminder_gap_minutes} min (max 2) · window {run.rsvp_window_minutes} min · closes {ist(run.close_at)}
-        {run.sandbox && <> · <b>demo run</b>: nothing is delivered{run.clock_offset_minutes > 0 && `, clock moved +${Math.round(run.clock_offset_minutes)} min`}</>}
+        {run.sandbox && <> · <b>practice run</b>: no real emails{run.clock_offset_minutes > 0 && `, clock moved +${Math.round(run.clock_offset_minutes)} min`}</>}
       </p>
       {run.halt_reason && <div className="err">Halted: {run.halt_reason}. Nothing was sent.</div>}
       {Array.isArray(run.warnings) && run.warnings.length > 0 && (
@@ -132,7 +132,7 @@ export default function Dashboard({ id }: { id: string }) {
 
       {canSimulate && (
         <section className="card">
-          <h2>Try it: reply as a guest</h2>
+          <h2>Practice: reply as a guest</h2>
           <p className="small muted">Test addresses can&apos;t really reply, so type what a guest would write. It goes through the same AI reading as a real email.</p>
           <div className="inline">
             <div style={{ flex: '0 1 220px' }}>
@@ -205,9 +205,9 @@ export default function Dashboard({ id }: { id: string }) {
         )}
       </section>
 
-      <section className="card">
-        <h2>Every email ({v.emails.length})</h2>
-        <p className="small muted">&quot;captured&quot; means recorded here but not delivered (demo run or test address).</p>
+      <details className="card">
+        <summary><b>Email log ({v.emails.length})</b> <span className="small muted">every email sent for this event</span></summary>
+        <p className="small muted">&quot;captured&quot; means recorded here but not delivered (practice run or test address).</p>
         <div className="tablewrap">
           <table>
             <thead><tr><th>Type</th><th>To</th><th>Subject</th><th>Status</th></tr></thead>
@@ -223,7 +223,7 @@ export default function Dashboard({ id }: { id: string }) {
             </tbody>
           </table>
         </div>
-      </section>
+      </details>
     </>
   );
 }
