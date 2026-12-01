@@ -1,0 +1,15 @@
+name: RSVP scheduler tick
+# Backup scheduler: wakes the app so reminders go out and RSVP windows close even when nobody has the page open.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call /api/tick
+        run: curl -fsS -m 90 "${APP_URL:-https://brass-basil.vercel.app}/api/tick" || true
+        env:
+          APP_URL: ${{ vars.APP_URL }}
