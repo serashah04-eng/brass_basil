@@ -9,8 +9,12 @@ export const maxDuration = 60;
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: { code: 'RUN_NOT_FOUND', message: 'No such run.' } }, { status: 404 });
-  try { await tickRun(id); } catch {}
-  const [r] = await db()`select event_id, status, close_at, final_report_text, final_report_json from runs where id = ${id}`;
+  const q = () => db()`select event_id, status, close_at, clock_offset_ms, final_report_text, final_report_json from runs where id = ${id}`;
+  let [r] = await q();
+  if (r && r.status === 'ACTIVE' && Date.now() + Number(r.clock_offset_ms) >= new Date(r.close_at).getTime()) {
+    try { await tickRun(id); } catch {}
+    [r] = await q();
+  }
   if (!r) return NextResponse.json({ error: { code: 'RUN_NOT_FOUND', message: 'No such run.' } }, { status: 404 });
   if (!r.final_report_text) {
     return NextResponse.json({ error: { code: 'NOT_CLOSED_YET', message: `RSVPs are still open until ${new Date(r.close_at).toISOString()}.` }, status: r.status }, { status: 409 });
