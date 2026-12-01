@@ -108,8 +108,13 @@ export default function Dashboard({ id }: { id: string }) {
         <div className="stat"><b>{run.status === 'ACTIVE' ? `${minsLeft} min` : 'Closed'}</b><span>{run.status === 'ACTIVE' ? 'until RSVPs close' : `at ${ist(run.close_at)}`}</span></div>
         <div className="stat"><b>{seats} / {run.venue_capacity}</b><span>{run.status === 'CLOSED' ? 'seats filled' : 'seats requested so far'}</span>
           <div className="bar"><i style={{ width: `${Math.min(100, (seats / run.venue_capacity) * 100)}%`, background: seats > run.venue_capacity ? 'var(--warn)' : undefined }} /></div></div>
-        <div className="stat"><b>{counts.coming}</b><span>guests coming</span></div>
-        <div className="stat"><b>{counts.waiting}</b><span>still to answer</span></div>
+        {run.status === 'CLOSED' ? <>
+          <div className="stat"><b>{v.guests.filter((g) => g.final_status === 'ATTENDING').length}</b><span>guests seated</span></div>
+          <div className="stat"><b>{v.guests.filter((g) => g.final_status === 'WAITLISTED').length}</b><span>waitlisted</span></div>
+        </> : <>
+          <div className="stat"><b>{counts.coming}</b><span>guests coming</span></div>
+          <div className="stat"><b>{counts.waiting}</b><span>still to answer</span></div>
+        </>}
       </div>
 
       {v.report && (
